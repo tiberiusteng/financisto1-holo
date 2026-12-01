@@ -675,10 +675,6 @@
     <item>마지막 거래 기준 (오름차순)</item>
     <item>마지막 거래 기준 (내림차순)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>이름 순</item>
-    <item>빈도 순</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>최근 부터 오래된 것 순</item>
     <item>오래된 것부터 최근 순</item>

@@ -709,10 +709,6 @@
     <item>按上一次交易（升序）</item>
     <item>按上一次交易（降序）</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>以名称</item>
-    <item>以频率</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>从新到旧</item>
     <item>从旧到新</item>

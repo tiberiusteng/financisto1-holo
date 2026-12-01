@@ -58,16 +58,27 @@ public class MyPreferences {
 		}
 	}
 
-	public enum LocationsSortOrder {
-		FREQUENCY("count", false),
-		TITLE("title", true);
+	/**
+	 * Sort order for locations, payees and projects lists.
+	 * Frequency and recency are computed from transactions on the fly.
+	 */
+	public enum EntitySortOrder {
+		NAME(-1),
+		FREQUENCY(0),
+		FREQUENCY_YEAR(12),
+		FREQUENCY_3_MONTHS(3),
+		FREQUENCY_MONTH(1),
+		RECENT(-1);
 
-		public final String property;
-		public final boolean asc;
+		/** For frequency: 0 = all time, otherwise the period in months; -1 = not a frequency order */
+		public final int months;
 
-		LocationsSortOrder(String property, boolean asc) {
-			this.property = property;
-			this.asc = asc;
+		EntitySortOrder(int months) {
+			this.months = months;
+		}
+
+		public boolean isFrequency() {
+			return months >= 0;
 		}
 	}
 
@@ -210,12 +221,24 @@ public class MyPreferences {
 		return getBoolean("blur_balances", false);
 	}
 
-	public static LocationsSortOrder getLocationsSortOrder() {
-		String sortOrder = getString("sort_locations", LocationsSortOrder.TITLE.name());
+	public static EntitySortOrder getLocationsSortOrder() {
+		return getEntitySortOrder("sort_locations");
+	}
+
+	public static EntitySortOrder getPayeesSortOrder() {
+		return getEntitySortOrder("sort_payees");
+	}
+
+	public static EntitySortOrder getProjectsSortOrder() {
+		return getEntitySortOrder("sort_projects");
+	}
+
+	private static EntitySortOrder getEntitySortOrder(String key) {
+		String sortOrder = getString(key, EntitySortOrder.NAME.name());
 		try {
-			return LocationsSortOrder.valueOf(sortOrder);
+			return EntitySortOrder.valueOf(sortOrder);
 		} catch (IllegalArgumentException e) {
-			return LocationsSortOrder.TITLE;
+			return EntitySortOrder.NAME;
 		}
 	}
 

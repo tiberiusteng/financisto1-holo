@@ -90,8 +90,42 @@ public abstract class MyEntityManager extends EntityManager {
 			titleLike = "%" + titleLike.replace(" ", "%") + "%";
 			whereEx = Expressions.and(whereEx, Expressions.titleLike(titleLike));
 		}
-		q.where(whereEx).ascLocale("title");
+		q.where(whereEx);
+		addUsageOrder(q, clazz);
+		q.ascLocale("title");
 		return q.execute();
+	}
+
+	/**
+	 * Orders locations, payees and projects by how often or how recently they were used
+	 * in transactions, according to the user's sort preference for that entity.
+	 */
+	private static <T extends MyEntity> void addUsageOrder(Query<T> q, Class<T> clazz) {
+		String column;
+		MyPreferences.EntitySortOrder sortOrder;
+		if (clazz == MyLocation.class) {
+			column = DatabaseHelper.TransactionColumns.location_id.name();
+			sortOrder = MyPreferences.getLocationsSortOrder();
+		} else if (clazz == Payee.class) {
+			column = DatabaseHelper.TransactionColumns.payee_id.name();
+			sortOrder = MyPreferences.getPayeesSortOrder();
+		} else if (clazz == Project.class) {
+			column = DatabaseHelper.TransactionColumns.project_id.name();
+			sortOrder = MyPreferences.getProjectsSortOrder();
+		} else {
+			return;
+		}
+		String usage = " FROM " + DatabaseHelper.TRANSACTION_TABLE + " t WHERE t." + column + "=e._id AND t.is_template=0";
+		if (sortOrder == MyPreferences.EntitySortOrder.RECENT) {
+			q.orderByExpression("(SELECT MAX(t.datetime)" + usage + ") DESC");
+		} else if (sortOrder.isFrequency()) {
+			if (sortOrder.months > 0) {
+				Calendar from = Calendar.getInstance();
+				from.add(Calendar.MONTH, -sortOrder.months);
+				usage += " AND t.datetime>=" + from.getTimeInMillis();
+			}
+			q.orderByExpression("(SELECT COUNT(*)" + usage + ") DESC");
+		}
 	}
 
 	public  <T extends MyEntity> ArrayList<T> getAllEntitiesList(Class<T> clazz, boolean include0, boolean onlyActive, long... includeEntityIds) {
@@ -125,20 +159,7 @@ public abstract class MyEntityManager extends EntityManager {
 	 * =============================================== */
 
 	public Cursor getAllLocations(boolean includeCurrentLocation) {
-		Query<MyLocation> q = createQuery(MyLocation.class);
-		if (!includeCurrentLocation) {
-			q.where(Expressions.gt("id", 0));
-		}
-		MyPreferences.LocationsSortOrder sortOrder = MyPreferences.getLocationsSortOrder();
-		if (sortOrder.asc) {
-			q.asc(sortOrder.property);
-		} else {
-			q.desc(sortOrder.property);
-		}
-		if (sortOrder != MyPreferences.LocationsSortOrder.TITLE) {
-			q.asc(MyPreferences.LocationsSortOrder.TITLE.property);
-		}
-		return q.execute();
+		return queryEntities(MyLocation.class, null, includeCurrentLocation, false);
 	}
 
 	public List<MyLocation> getAllLocationsList(boolean includeNoLocation) {

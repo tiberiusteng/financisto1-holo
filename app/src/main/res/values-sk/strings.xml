@@ -709,10 +709,6 @@
     <item>Podľa poslednej transakcie(vzostupne)</item>
     <item>Podľa poslednej transakcie(zostupne)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Podľa názvu</item>
-    <item>Podľa návštevnosti</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Od najnovšieho</item>
     <item>Od najstaršieho</item>

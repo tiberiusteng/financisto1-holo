@@ -709,10 +709,6 @@
     <item>Utolsó tranzakció szerint (növekvő)</item>
     <item>Utolsó tranzakció szerint (csökkenő)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Név szerint</item>
-    <item>Gyakoriság szerint</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Újabbtól a régebbi felé</item>
     <item>Régebbitől az újabb felé</item>

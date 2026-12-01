@@ -675,10 +675,6 @@
     <item>Według ostatniej transakcji (rosnąco)</item>
     <item>Według ostatniej transakcji (malejąco)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Według nazwy</item>
-    <item>Wedłu częstotliwości</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Nowszej do starszej</item>
     <item>Starszej do nowszej</item>

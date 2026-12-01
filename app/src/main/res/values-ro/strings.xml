@@ -709,10 +709,6 @@
     <item>După ultima tranzacţie (crescător)</item>
     <item>După ultima tranzacţie (descrescător)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Pe nume</item>
-    <item>Pe frecvenţă</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>De la noi la vechi</item>
     <item>De la vechi la noi</item>

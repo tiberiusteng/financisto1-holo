@@ -709,10 +709,6 @@
     <item>Per Ultima Transazione (Asc)</item>
     <item>Per Ultima Transazione (Disc)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Per nome</item>
-    <item>Per frequenza</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Prima i nuovi</item>
     <item>Prima i vecchi</item>

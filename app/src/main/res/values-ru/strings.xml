@@ -233,10 +233,6 @@
     </string-array>
     <string name="sort_locations">Сортировка местоположений</string>
     <string name="sort_locations_summary">Сортировка для списка местоположений</string>
-    <string-array name="sort_locations_entities">
-        <item>По имени</item>
-        <item>По частоте</item>
-    </string-array>
     <string name="sort_templates">Сортировка шаблонов</string>
     <string name="sort_templates_summary">Сортировка для списка шаблонов</string>
     <string-array name="sort_templates_entities">
