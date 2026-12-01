@@ -44,6 +44,7 @@ import tw.tib.financisto.export.dropbox.DropboxRestoreTask;
 import tw.tib.financisto.export.qif.QifExportOptions;
 import tw.tib.financisto.export.qif.QifImportOptions;
 import tw.tib.financisto.utils.PinProtection;
+import tw.tib.financisto.utils.PreferencesBackup;
 
 @EFragment(R.layout.activity_menu_list)
 public class MenuListFragment extends ListFragment {
@@ -110,6 +111,39 @@ public class MenuListFragment extends ListFragment {
         if (resultCode == RESULT_OK) {
             QifImportOptions options = QifImportOptions.fromIntent(data);
             MenuListItem.doQifImport(getActivity(), options);
+        }
+    }
+
+    @OnActivityResult(MenuListItem.ACTIVITY_SETTINGS_EXPORT)
+    public void onSettingsExportResult(int resultCode, Intent data) {
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Context context = getContext();
+        try {
+            int count = PreferencesBackup.exportTo(context, data.getData());
+            Toast.makeText(context, getString(R.string.settings_export_success, count), Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Log.e("Financisto", "Settings export failed", e);
+            Toast.makeText(context, getString(R.string.settings_export_failed, e.getMessage()), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @OnActivityResult(MenuListItem.ACTIVITY_SETTINGS_IMPORT)
+    public void onSettingsImportResult(int resultCode, Intent data) {
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Context context = getContext();
+        try {
+            int count = PreferencesBackup.importFrom(context, data.getData());
+            scheduleNextAutoBackup(context);
+            Toast.makeText(context, getString(R.string.settings_import_success, count), Toast.LENGTH_LONG).show();
+            // Restart the UI so that language, theme-like and cached settings take effect
+            Intent restart = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+            if (restart != null) {
+                restart.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(restart);
+            }
+        } catch (Exception e) {
+            Log.e("Financisto", "Settings import failed", e);
+            Toast.makeText(context, getString(R.string.settings_import_failed, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
 

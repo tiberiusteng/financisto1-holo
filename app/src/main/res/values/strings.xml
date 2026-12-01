@@ -830,6 +830,13 @@
     <string name="qif_import_inprogress">Importing data from QIF…</string>
     <string name="qif_import_error">QIF import error</string>
     <string name="qif_import_success">QIF file has been successfully imported</string>
+
+    <string name="settings_export">Settings Export</string>
+    <string name="settings_import">Settings Import</string>
+    <string name="settings_export_success">Settings exported (%1$d items)</string>
+    <string name="settings_export_failed">Settings export failed: %1$s</string>
+    <string name="settings_import_success">Settings imported (%1$d items)</string>
+    <string name="settings_import_failed">Settings import failed: %1$s</string>
     <string name="import_export">Import/Export</string>
     <string name="qif_import_disclaimer">*WARNING* Please note that all existing data will be removed!</string>
 
