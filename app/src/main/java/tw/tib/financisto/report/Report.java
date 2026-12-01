@@ -206,7 +206,6 @@ public abstract class Report {
         if (c != null) {
             filter.put(c);
         }
-        filter.eq("from_account_is_include_into_totals", "1");
         // Match the v_report_* views: report figures exclude transactions on accounts
         // not included into reports, so the drill-down blotter must filter them too
         // (it goes through v_blotter/v_all_transactions, single rows without mirrors —
