@@ -1025,10 +1025,6 @@
     <item>Podle poslední transakce (vzestupně)</item>
     <item>Podle poslední transakce (vzestupně)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Podle názvu</item>
-    <item>Podle návštěvnosti</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Od nejnovějšího</item>
     <item>Od nejstaršího</item>

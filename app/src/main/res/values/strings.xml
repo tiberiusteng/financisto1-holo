@@ -292,9 +292,17 @@
     </string-array>
     <string name="sort_locations">Sort locations</string>
     <string name="sort_locations_summary">Define sort order for locations list</string>
-    <string-array name="sort_locations_entities">
+    <string name="sort_payees">Sort payees</string>
+    <string name="sort_payees_summary">Define sort order for payees list</string>
+    <string name="sort_projects">Sort projects</string>
+    <string name="sort_projects_summary">Define sort order for projects list</string>
+    <string-array name="sort_entities_entities">
         <item>By Name</item>
-        <item>By Frequency</item>
+        <item>By Frequency (All time)</item>
+        <item>By Frequency (Past year)</item>
+        <item>By Frequency (Past 3 months)</item>
+        <item>By Frequency (Past month)</item>
+        <item>By Recently used (latest first)</item>
     </string-array>
     <string name="sort_templates">Sort templates</string>
     <string name="sort_templates_summary">Define sort order for templates list</string>

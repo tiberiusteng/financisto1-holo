@@ -675,10 +675,6 @@
     <item>Par dernière transaction (Croissant)</item>
     <item>Par dernière transaction (Décroissant)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Par nom</item>
-    <item>Par fréquence</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Du plus récent au plus ancien</item>
     <item>Du plus ancien au plus récent</item>

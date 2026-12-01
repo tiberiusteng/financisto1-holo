@@ -141,9 +141,13 @@
 		<item>RATES</item>
 		<item>TRANSACTIONS</item>
 	</string-array>
-	<string-array name="sort_locations_values">
+	<string-array name="sort_entities_values">
 		<item>NAME</item>
 		<item>FREQUENCY</item>
+		<item>FREQUENCY_YEAR</item>
+		<item>FREQUENCY_3_MONTHS</item>
+		<item>FREQUENCY_MONTH</item>
+		<item>RECENT</item>
 	</string-array>
 	<string-array name="sort_templates_values">
 		<item>DATE</item>
