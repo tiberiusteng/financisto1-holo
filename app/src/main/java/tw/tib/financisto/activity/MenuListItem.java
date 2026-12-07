@@ -37,7 +37,12 @@ import androidx.fragment.app.Fragment;
 import tw.tib.financisto.utils.ExecutableEntityEnum;
 import tw.tib.financisto.utils.IntegrityFix;
 import tw.tib.financisto.utils.MyPreferences;
+import tw.tib.financisto.utils.PreferencesBackup;
 import tw.tib.financisto.utils.SummaryEntityEnum;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public enum MenuListItem implements SummaryEntityEnum {
 
@@ -217,6 +222,8 @@ public enum MenuListItem implements SummaryEntityEnum {
     public static final int ACTIVITY_QIF_IMPORT = 5;
     public static final int ACTIVITY_CHANGE_PREFERENCES = 6;
     public static final int ACTIVITY_RESTORE_DATABASE = 7;
+    public static final int ACTIVITY_SETTINGS_EXPORT = 8;
+    public static final int ACTIVITY_SETTINGS_IMPORT = 9;
 
     public abstract void call(Fragment fragment);
 
@@ -298,6 +305,26 @@ public enum MenuListItem implements SummaryEntityEnum {
             public void execute(Fragment fragment) {
                 Intent intent = new Intent(fragment.getContext(), QifImportActivity.class);
                 fragment.startActivityForResult(intent, ACTIVITY_QIF_IMPORT);
+            }
+        },
+        SETTINGS_EXPORT(R.string.settings_export, R.drawable.drawer_action_preferences) {
+            @Override
+            public void execute(Fragment fragment) {
+                String date = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType(PreferencesBackup.MIME_TYPE);
+                intent.putExtra(Intent.EXTRA_TITLE, "financisto_settings_" + date + ".json");
+                fragment.startActivityForResult(intent, ACTIVITY_SETTINGS_EXPORT);
+            }
+        },
+        SETTINGS_IMPORT(R.string.settings_import, R.drawable.drawer_action_preferences) {
+            @Override
+            public void execute(Fragment fragment) {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                fragment.startActivityForResult(intent, ACTIVITY_SETTINGS_IMPORT);
             }
         };
 
