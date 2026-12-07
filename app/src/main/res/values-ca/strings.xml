@@ -709,10 +709,6 @@
     <item>Per Última Transacció (Asc)</item>
     <item>Per Última Transacció (Desc)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Per Nom</item>
-    <item>Per Freqüència</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Recent a Antic</item>
     <item>Antic a Recent</item>

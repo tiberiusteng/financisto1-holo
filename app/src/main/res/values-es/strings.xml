@@ -709,10 +709,6 @@
     <item>By Last Transaction (Asc)</item>
     <item>By Last Transaction (Desc)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Por Nombre</item>
-    <item>Por Frecuencia</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Reciente a Antiguo</item>
     <item>Antiguo a Reciente</item>

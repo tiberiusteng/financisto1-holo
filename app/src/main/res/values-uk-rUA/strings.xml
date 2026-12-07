@@ -247,10 +247,6 @@
     </string-array>
     <string name="sort_locations">Сортування розташувань</string>
     <string name="sort_locations_summary">Сортування для списку розташувань</string>
-        <string-array name="sort_locations_entities">
-        <item>За ім\'ям</item>
-        <item>За частотою</item>
-    </string-array>
     <string name="sort_templates">Сортування шаблонів</string>
     <string name="sort_templates_summary">Визначте порядок сортування для переліку шаблонів</string>
     <string-array name="sort_templates_entities">

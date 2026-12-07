@@ -709,10 +709,6 @@
     <item>Pela última transação (Asc)</item>
     <item>Pela última transação (Asc)</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>Por nome</item>
-    <item>Por frequência</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>Mais novo para o mais velho</item>
     <item>Mais velho para o mais novo</item>

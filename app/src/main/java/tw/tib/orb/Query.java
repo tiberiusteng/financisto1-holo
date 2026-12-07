@@ -58,6 +58,14 @@ public class Query<T> {
 		return this;
 	}
 
+	/**
+	 * Adds a raw SQL expression to ORDER BY. The main table is aliased as "e".
+	 */
+	public Query<T> orderByExpression(String expression) {
+		orderBy.add(expression);
+		return this;
+	}
+
 	public Cursor execute() {
 		String query = ed.sqlQuery;
 		String where = this.where;

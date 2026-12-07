@@ -302,11 +302,27 @@
         <ListPreference
             app:singleLineTitle="false"
             android:defaultValue="NAME"
-            android:entries="@array/sort_locations_entities"
-            android:entryValues="@array/sort_locations_values"
+            android:entries="@array/sort_entities_entities"
+            android:entryValues="@array/sort_entities_values"
             android:key="sort_locations"
             android:summary="@string/sort_locations_summary"
             android:title="@string/sort_locations" />
+        <ListPreference
+            app:singleLineTitle="false"
+            android:defaultValue="NAME"
+            android:entries="@array/sort_entities_entities"
+            android:entryValues="@array/sort_entities_values"
+            android:key="sort_payees"
+            android:summary="@string/sort_payees_summary"
+            android:title="@string/sort_payees" />
+        <ListPreference
+            app:singleLineTitle="false"
+            android:defaultValue="NAME"
+            android:entries="@array/sort_entities_entities"
+            android:entryValues="@array/sort_entities_values"
+            android:key="sort_projects"
+            android:summary="@string/sort_projects_summary"
+            android:title="@string/sort_projects" />
         <ListPreference
             app:singleLineTitle="false"
             android:defaultValue="DATE"

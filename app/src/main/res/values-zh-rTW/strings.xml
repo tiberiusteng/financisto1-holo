@@ -1020,10 +1020,6 @@
     <item>匯率資料</item>
     <item>歷史交易</item>
   </string-array>
-  <string-array name="sort_locations_entities">
-    <item>以名稱</item>
-    <item>以頻率</item>
-  </string-array>
   <string-array name="sort_blotter_entries">
     <item>從新到舊</item>
     <item>從舊到新</item>
