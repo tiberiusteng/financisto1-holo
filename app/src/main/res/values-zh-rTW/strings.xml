@@ -253,6 +253,18 @@
   <string name="blur_balances_summary">點按後才清晰顯示餘額 (長按帳戶列表與明細畫面的總額以顯示各幣值小計)</string>
   <string name="sort_locations">地點排序</string>
   <string name="sort_locations_summary">定義地點列表的排列順序</string>
+  <string name="sort_payees">受款人排序</string>
+  <string name="sort_payees_summary">定義受款人列表的排列順序</string>
+  <string name="sort_projects">專案排序</string>
+  <string name="sort_projects_summary">定義專案列表的排列順序</string>
+  <string-array name="sort_entities_entities">
+    <item>依名稱</item>
+    <item>依使用頻率 (所有時間)</item>
+    <item>依使用頻率 (最近一年)</item>
+    <item>依使用頻率 (最近一季)</item>
+    <item>依使用頻率 (最近一個月)</item>
+    <item>依使用順序</item>sort_entities_values
+  </string-array>
   <string name="sort_templates">樣版排序</string>
   <string name="sort_templates_summary">定義交易樣板列表的排列順序</string>
   <string-array name="sort_templates_entities">
@@ -731,6 +743,14 @@
   <string name="qif_import_inprogress">正在從 QIF 匯入資料...</string>
   <string name="qif_import_error">QIF 匯入錯誤</string>
   <string name="qif_import_success">QIF 檔案匯入成功</string>
+
+  <string name="settings_export">匯出設定</string>
+  <string name="settings_import">匯入設定</string>
+  <string name="settings_export_success">匯出設定成功 (%1$d 項目)</string>
+  <string name="settings_export_failed">匯出設定失敗: %1$s</string>
+  <string name="settings_import_success">匯入設定成功 (%1$d 項目)</string>
+  <string name="settings_import_failed">匯入設定失敗: %1$s</string>
+
   <string name="import_export">匯入/匯出</string>
   <string name="qif_import_disclaimer">*警告* 請注意這會刪除目前所有資料！</string>
   <string name="remember_last_category_for_payee">上次分類</string>
@@ -1143,4 +1163,6 @@
     <item>所有 (AND)</item>
     <item>任一個 (OR)</item>
   </string-array>
+
+  <string name="whats_new_detail">詳細…</string>
 </resources>
