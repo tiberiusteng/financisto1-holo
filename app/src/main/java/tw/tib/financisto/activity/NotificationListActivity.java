@@ -1,14 +1,23 @@
 package tw.tib.financisto.activity;
 
+import static tw.tib.financisto.service.FinancistoService.ACTION_NEW_TRANSACTION_SMS;
+import static tw.tib.financisto.service.FinancistoService.SMS_TRANSACTION_BODY;
+import static tw.tib.financisto.service.FinancistoService.SMS_TRANSACTION_IS_GROUP_SUMMARY;
+import static tw.tib.financisto.service.FinancistoService.SMS_TRANSACTION_NUMBER;
+import static tw.tib.financisto.service.FinancistoService.SMS_TRANSACTION_PACKAGE;
+
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -20,13 +29,21 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 import tw.tib.financisto.R;
+import tw.tib.financisto.db.DatabaseAdapter;
+import tw.tib.financisto.model.SmsTemplate;
+import tw.tib.financisto.service.FinancistoService;
 import tw.tib.financisto.service.NotificationCache;
 import tw.tib.financisto.service.NotificationListener;
 
 public class NotificationListActivity extends AppCompatActivity {
     private ListView list;
+
+    static final int MENU_COPY_CONTENT = Menu.FIRST;
+    static final int MENU_COPY_PACKAGE_NAME = Menu.FIRST + 1;
+    static final int MENU_PROCESS_NOTIFICATION = Menu.FIRST + 2;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -77,28 +94,51 @@ public class NotificationListActivity extends AppCompatActivity {
         list.setOnItemClickListener((adapterView, view, i, l) -> {
             NotificationViewHolder holder = (NotificationViewHolder) view.getTag();
 
-            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            ClipData clip = ClipData.newPlainText(getString(R.string.notification_content),
-                    holder.notification.title + "\n" + holder.notification.body);
-            clipboard.setPrimaryClip(clip);
+            var popupMenu = new PopupMenu(this, view);
+            var menu = popupMenu.getMenu();
+            menu.add(0, MENU_COPY_CONTENT, 1, R.string.copy_notification_content);
+            menu.add(0, MENU_COPY_PACKAGE_NAME, 2, R.string.copy_package_name);
+            menu.add(1, MENU_PROCESS_NOTIFICATION, 3, R.string.process_notification);
 
-            Toast.makeText(this, R.string.notification_copied, Toast.LENGTH_SHORT).show();
+            popupMenu.setOnMenuItemClickListener(item -> {
+                switch (item.getItemId()) {
+                    case MENU_COPY_CONTENT -> {
+                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        ClipData clip = ClipData.newPlainText(getString(R.string.notification_content),
+                                holder.notification.title + "\n" + holder.notification.body);
+                        clipboard.setPrimaryClip(clip);
+
+                        Toast.makeText(this, R.string.notification_copied, Toast.LENGTH_SHORT).show();
+                    }
+                    case MENU_COPY_PACKAGE_NAME -> {
+                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        ClipData clip = ClipData.newPlainText(getString(R.string.notification_package_name),
+                                holder.notification.pkg);
+                        clipboard.setPrimaryClip(clip);
+
+                        Toast.makeText(this, R.string.notification_package_name_copied, Toast.LENGTH_SHORT).show();
+                    }
+                    case MENU_PROCESS_NOTIFICATION -> {
+                        final DatabaseAdapter db = new DatabaseAdapter(this);
+                        List<SmsTemplate> templates = db.getSmsTemplatesByPkgTitle(holder.notification.pkg, holder.notification.title);
+                        if (templates.isEmpty()) {
+                            Toast.makeText(this, R.string.no_template_match_pkg_title, Toast.LENGTH_SHORT).show();
+                        }
+                        else {
+                            Intent serviceIntent = new Intent(ACTION_NEW_TRANSACTION_SMS, null, this, FinancistoService.class);
+                            serviceIntent.putExtra(SMS_TRANSACTION_PACKAGE, holder.notification.pkg);
+                            serviceIntent.putExtra(SMS_TRANSACTION_NUMBER, holder.notification.title);
+                            serviceIntent.putExtra(SMS_TRANSACTION_BODY, holder.notification.body);
+                            serviceIntent.putExtra(SMS_TRANSACTION_IS_GROUP_SUMMARY, holder.notification.isGroupSummary);
+                            FinancistoService.enqueueWork(this, serviceIntent);
+                        }
+                    }
+                }
+                return true;
+            });
+
+            popupMenu.show();
         });
-
-        // Copy notification package name to clipboard
-        list.setOnItemLongClickListener((adapterView, view, i, l) -> {
-            NotificationViewHolder holder = (NotificationViewHolder) view.getTag();
-
-            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            ClipData clip = ClipData.newPlainText(getString(R.string.notification_package_name),
-                    holder.notification.pkg);
-            clipboard.setPrimaryClip(clip);
-
-            Toast.makeText(this, R.string.notification_package_name_copied, Toast.LENGTH_SHORT).show();
-
-            return true;
-        });
-
     }
 
     static class NotificationListAdapter extends BaseAdapter {

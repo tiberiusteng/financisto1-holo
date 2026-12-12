@@ -947,7 +947,10 @@
   <string name="no_sms_templates">沒有模板</string>
   <string name="add_sms_template">新增模板</string>
   <string name="notification_list">通知列表</string>
-  <string name="notification_list_usage">短按複製內容，長按複製所有者套件名稱</string>
+  <string name="copy_notification_content">複製通知內容</string>
+  <string name="copy_package_name">複製套件名稱</string>
+  <string name="process_notification">處理通知</string>
+  <string name="no_template_match_pkg_title">沒有模板匹配此套件名稱或標題</string>
   <string name="notification_content">通知內容</string>
   <string name="notification_copied">已將通知內容複製到剪貼簿</string>
   <string name="notification_package_name">通知所有者套件名稱</string>

@@ -1153,7 +1153,10 @@
     <string name="no_sms_templates">No templates</string>
     <string name="add_sms_template">Add template</string>
     <string name="notification_list">Notification List</string>
-    <string name="notification_list_usage">Click to copy content, Long press to copy package name</string>
+    <string name="copy_notification_content">Copy notification content</string>
+    <string name="copy_package_name">Copy package name</string>
+    <string name="process_notification">Process notification</string>
+    <string name="no_template_match_pkg_title">No templates matched by package name or title</string>
     <string name="notification_content">Notification Content</string>
     <string name="notification_copied">Copied notification content to clipboard</string>
     <string name="notification_package_name">Notification Package Name</string>
@@ -1326,4 +1329,6 @@
         <item>All of selected (AND)</item>
         <item>Any of selected (OR)</item>
     </string-array>
+
+    <string name="whats_new_detail">Detail…</string>
 </resources>
