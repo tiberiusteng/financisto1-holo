@@ -147,6 +147,7 @@ public class PreferencesBackup {
     public static int restore(Context context) throws Exception {
         Uri backupFolderUri = Uri.parse(Export.getBackupFolder());
         String backupFolderId = DocumentsContract.getTreeDocumentId(backupFolderUri);
+        Uri dirUri = DocumentsContract.buildDocumentUriUsingTree(backupFolderUri, backupFolderId);
         Uri backupFileUri = DocumentsContract.buildDocumentUriUsingTree(backupFolderUri, backupFolderId + "/" + FILENAME);
         DocumentFile backupFile = DocumentFile.fromSingleUri(context, backupFileUri);
         boolean haveFile = true;
@@ -160,7 +161,7 @@ public class PreferencesBackup {
                     if (fileId != null) {
                         HttpResponse resp = gdrive.getFile(fileId);
                         Uri targetFileUri = DocumentsContract.createDocument(context.getContentResolver(),
-                                backupFileUri, MIME_TYPE, FILENAME);
+                                dirUri, MIME_TYPE, FILENAME);
                         OutputStream outputStream = context.getContentResolver().openOutputStream(targetFileUri);
                         resp.download(outputStream);
                         outputStream.close();
@@ -176,7 +177,7 @@ public class PreferencesBackup {
                     Dropbox dropbox = new Dropbox(context);
                     DbxDownloader<FileMetadata> resp = dropbox.getBackupFile(FILENAME);
                     Uri targetFileUri = DocumentsContract.createDocument(context.getContentResolver(),
-                            backupFileUri, MIME_TYPE, FILENAME);
+                            dirUri, MIME_TYPE, FILENAME);
                     OutputStream outputStream = context.getContentResolver().openOutputStream(targetFileUri);
                     resp.download(outputStream);
                     outputStream.close();
