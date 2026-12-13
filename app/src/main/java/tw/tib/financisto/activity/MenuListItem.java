@@ -2,6 +2,8 @@ package tw.tib.financisto.activity;
 
 import static android.Manifest.permission.BIND_NOTIFICATION_LISTENER_SERVICE;
 
+import static tw.tib.financisto.service.DailyAutoBackupScheduler.scheduleNextAutoBackup;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
@@ -9,11 +11,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.AsyncTask;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.util.Log;
 import android.widget.ListAdapter;
 import android.widget.Toast;
 
+import tw.tib.financisto.Application;
 import tw.tib.financisto.R;
 
 import tw.tib.financisto.bus.GreenRobotBus_;
@@ -85,7 +90,7 @@ public enum MenuListItem implements SummaryEntityEnum {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("*/*");
-            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Export.getBackupFolder(fragment.getContext()));
+            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Export.getBackupFolder());
             fragment.startActivityForResult(intent, ACTIVITY_RESTORE_DATABASE);
         }
     },
@@ -130,6 +135,68 @@ public enum MenuListItem implements SummaryEntityEnum {
                 fragment.startActivity(Intent.createChooser(intent, fragment.getString(R.string.backup_database_to_title)));
             });
             t.execute((Uri[]) null);
+        }
+    },
+    BACKUP_PREFERENCES(R.string.backup_preferences, R.string.backup_preferences_summary, R.drawable.drawer_action_preferences) {
+        @Override
+        public void call(Fragment fragment) {
+            Context context = fragment.requireContext();
+
+            if (!checkBackupFolderConfigured(context)) return;
+
+            ProgressDialog d = ProgressDialog.show(fragment.getContext(), null,
+                    fragment.getString(R.string.backup_preferences_working), true);
+
+            Application.getExecutor().execute(() -> {
+                var main = new Handler(Looper.getMainLooper());
+
+                try {
+                    int count = PreferencesBackup.backup(context);
+                    d.dismiss();
+                    main.post(() -> Toast.makeText(context, fragment.getString(R.string.backup_preferences_success, count),
+                            Toast.LENGTH_LONG).show());
+                } catch (Exception e) {
+                    d.dismiss();
+                    Log.e(TAG, "Backup preferences failed", e);
+                    main.post(() -> Toast.makeText(context, fragment.getString(R.string.backup_preferences_failed, e.getMessage()),
+                            Toast.LENGTH_LONG).show());
+                }
+            });
+        }
+    },
+    RESTORE_PREFERENCES(R.string.restore_preferences, R.string.restore_preferences_summary, R.drawable.drawer_action_preferences) {
+        @Override
+        public void call(Fragment fragment) {
+            Context context = fragment.requireContext();
+
+            ProgressDialog d = ProgressDialog.show(fragment.getContext(), null,
+                    fragment.getString(R.string.restore_preferences_working), true);
+
+            Application.getExecutor().execute(() -> {
+                var main = new Handler(Looper.getMainLooper());
+
+                try {
+                    int count = PreferencesBackup.restore(context);
+                    scheduleNextAutoBackup(context);
+                    d.dismiss();
+                    main.post(() -> {
+                        Toast.makeText(context, fragment.getString(R.string.restore_preferences_success, count),
+                                Toast.LENGTH_LONG).show();
+
+                        // Restart the UI so that language, theme-like and cached settings take effect
+                        Intent restart = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+                        if (restart != null) {
+                            restart.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            context.startActivity(restart);
+                        }
+                    });
+                } catch (Exception e) {
+                    d.dismiss();
+                    Log.e(TAG, "Restore preferences failed", e);
+                    main.post(() -> Toast.makeText(context, fragment.getString(R.string.restore_preferences_failed, e.getMessage()),
+                            Toast.LENGTH_LONG).show());
+                }
+            });
         }
     },
     MENU_IMPORT_EXPORT(R.string.import_export, R.string.import_export_summary, R.drawable.actionbar_export) {
@@ -305,26 +372,6 @@ public enum MenuListItem implements SummaryEntityEnum {
             public void execute(Fragment fragment) {
                 Intent intent = new Intent(fragment.getContext(), QifImportActivity.class);
                 fragment.startActivityForResult(intent, ACTIVITY_QIF_IMPORT);
-            }
-        },
-        SETTINGS_EXPORT(R.string.settings_export, R.drawable.drawer_action_preferences) {
-            @Override
-            public void execute(Fragment fragment) {
-                String date = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
-                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType(PreferencesBackup.MIME_TYPE);
-                intent.putExtra(Intent.EXTRA_TITLE, "financisto_settings_" + date + ".json");
-                fragment.startActivityForResult(intent, ACTIVITY_SETTINGS_EXPORT);
-            }
-        },
-        SETTINGS_IMPORT(R.string.settings_import, R.drawable.drawer_action_preferences) {
-            @Override
-            public void execute(Fragment fragment) {
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                fragment.startActivityForResult(intent, ACTIVITY_SETTINGS_IMPORT);
             }
         };
 

@@ -744,13 +744,6 @@
   <string name="qif_import_error">QIF 匯入錯誤</string>
   <string name="qif_import_success">QIF 檔案匯入成功</string>
 
-  <string name="settings_export">匯出設定</string>
-  <string name="settings_import">匯入設定</string>
-  <string name="settings_export_success">匯出設定成功 (%1$d 項目)</string>
-  <string name="settings_export_failed">匯出設定失敗: %1$s</string>
-  <string name="settings_import_success">匯入設定成功 (%1$d 項目)</string>
-  <string name="settings_import_failed">匯入設定失敗: %1$s</string>
-
   <string name="import_export">匯入/匯出</string>
   <string name="qif_import_disclaimer">*警告* 請注意這會刪除目前所有資料！</string>
   <string name="remember_last_category_for_payee">上次分類</string>
@@ -990,6 +983,19 @@
   <string name="backup_database_online_dropbox_summary">備份資料庫到 Dropbox</string>
   <string name="restore_database_online_dropbox_summary">從 Dropbox 復原資料庫</string>
   <string name="backup_database_to_summary">備份資料庫並透過其他 app 分享或傳送</string>
+
+  <string name="backup_preferences">備份設定選項</string>
+  <string name="backup_preferences_summary">若有登入 Google Drive/Dropbox 會自動上傳</string>
+  <string name="restore_preferences">復原設定選項</string>
+  <string name="restore_preferences_summary">若有登入 Google Drive/Dropbox 會自動下載</string>
+  <string name="backup_preferences_success">設定選項備份成功 (%1$d 項目)</string>
+  <string name="backup_preferences_failed">設定選項備份失敗: %1$s</string>
+  <string name="restore_preferences_success">設定選項復原成功 (%1$d 項目)</string>
+  <string name="restore_preferences_failed">設定選項復原失敗: %1$s</string>
+  <string name="preferences_backup_file_not_found">沒有設定選項備份檔</string>
+  <string name="backup_preferences_working">正在備份設定選項 …</string>
+  <string name="restore_preferences_working">正在復原設定選項 …</string>
+
   <string name="import_export_summary">以 csv, qif 等格式匯入或匯出資料庫</string>
   <string name="mass_operations_summary">對符合條件的許多交易進行操作</string>
   <string name="planner_summary">View monthly planner</string>

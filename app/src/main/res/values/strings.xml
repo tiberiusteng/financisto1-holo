@@ -839,12 +839,6 @@
     <string name="qif_import_error">QIF import error</string>
     <string name="qif_import_success">QIF file has been successfully imported</string>
 
-    <string name="settings_export">Settings Export</string>
-    <string name="settings_import">Settings Import</string>
-    <string name="settings_export_success">Settings exported (%1$d items)</string>
-    <string name="settings_export_failed">Settings export failed: %1$s</string>
-    <string name="settings_import_success">Settings imported (%1$d items)</string>
-    <string name="settings_import_failed">Settings import failed: %1$s</string>
     <string name="import_export">Import/Export</string>
     <string name="qif_import_disclaimer">*WARNING* Please note that all existing data will be removed!</string>
 
@@ -1109,6 +1103,18 @@
     <string name="backup_database_online_dropbox">Dropbox Backup</string>
     <string name="restore_database_online_dropbox">Dropbox Restore</string>
     <string name="backup_database_dropbox_inprogress">Backing up database…</string>
+
+    <string name="backup_preferences">Backup Preferences</string>
+    <string name="backup_preferences_summary">Will auto upload to Google Drive/Dropbox if logged in</string>
+    <string name="restore_preferences">Restore Preferences</string>
+    <string name="restore_preferences_summary">Will auto download from Google Drive/Dropbox if logged in</string>
+    <string name="backup_preferences_success">Preferences exported (%1$d items)</string>
+    <string name="backup_preferences_failed">Preferences export failed: %1$s</string>
+    <string name="restore_preferences_success">Preferences imported (%1$d items)</string>
+    <string name="restore_preferences_failed">Preferences import failed: %1$s</string>
+    <string name="preferences_backup_file_not_found">Preferences backup file not found</string>
+    <string name="backup_preferences_working">Backing up preferences …</string>
+    <string name="restore_preferences_working">Restoring preferences …</string>
 
     <string name="request_permissions_title">Financisto requires a few permissions to be granted manually.</string>
     <string name="request_permissions_description">Please grant the required permissions below, then return back to the previous screen and repeat the operation. Permissions can be revoked in the system Settings -> App Permissions.</string>

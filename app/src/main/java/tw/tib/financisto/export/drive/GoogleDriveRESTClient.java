@@ -108,6 +108,27 @@ public class GoogleDriveRESTClient {
         return getFolderID(getBackupFolderName(), null, createIfNotExist);
     }
 
+    public String getBackupFileID(String fileName) throws Exception {
+        Log.i(TAG, "getting id for backup: " + fileName);
+        String backupFolderId = getBackupFolderID(false);
+        if (backupFolderId == null) {
+            Log.i(TAG, "backup folder not exist");
+            return null;
+        }
+        List<File> fileList = googleDriveService.files().list()
+                .setQ("'" + backupFolderId + "' in parents and trashed = false and name = '" + fileName + "'")
+                .setSpaces("drive")
+                .setFields("files(id)")
+                .execute().getFiles();
+        if (fileList.isEmpty()) {
+            Log.i(TAG, "file not found");
+            return null;
+        }
+        String fileId = fileList.get(0).getId();
+        Log.i(TAG, "file ID: " + fileId);
+        return fileId;
+    }
+
     public String getPictureFolderID(boolean createIfNotExist) throws Exception {
         String backupFolderId = getFolderID(getBackupFolderName(), null, createIfNotExist);
         return getFolderID(PICTURES_DIRNAME, backupFolderId, createIfNotExist);
@@ -174,12 +195,12 @@ public class GoogleDriveRESTClient {
         Log.i(TAG, "Created file mime: " + mimeType + ", id: " + fileId);
     }
 
-    public void uploadBackup(Uri uri) throws Exception {
+    public void uploadBackup(Uri uri, String mimeType) throws Exception {
         String folderID = getBackupFolderID(false);
         if (folderID == null) {
             throw new ImportExportException(R.string.gdocs_folder_not_configured);
         }
-        uploadFile(uri, Export.BACKUP_MIME_TYPE, folderID);
+        uploadFile(uri, mimeType, folderID);
     }
 
     public InputStream getFileAsStream(String fileID) throws Exception {

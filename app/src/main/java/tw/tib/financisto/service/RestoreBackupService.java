@@ -91,7 +91,7 @@ public class RestoreBackupService extends Service {
             return;
         }
 
-        DocumentFile backupFolder = DocumentFile.fromTreeUri(this, Uri.parse(Export.getBackupFolder(this)));
+        DocumentFile backupFolder = DocumentFile.fromTreeUri(this, Uri.parse(Export.getBackupFolder()));
         DocumentFile backupFile = backupFolder != null ? backupFolder.findFile(fileName.trim()) : null;
         if (backupFile == null || !backupFile.isFile()) {
             Log.e(TAG, format("Backup file not found in backup folder: %s — restore skipped", fileName));

@@ -234,7 +234,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     }
 
     private String getDatabaseBackupFolder() {
-        return Export.getBackupFolder(getContext());
+        return Export.getBackupFolder();
     }
 
     private void setCurrentDatabaseBackupFolder() {

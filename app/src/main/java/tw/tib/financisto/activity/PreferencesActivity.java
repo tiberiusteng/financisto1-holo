@@ -216,7 +216,7 @@ public class PreferencesActivity extends PreferenceActivity {
     }
 
     private String getDatabaseBackupFolder() {
-        return Export.getBackupFolder(this);
+        return Export.getBackupFolder();
     }
 
     private void setCurrentDatabaseBackupFolder() {

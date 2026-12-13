@@ -45,7 +45,7 @@ public abstract class Export {
     }
 
     public Uri export() throws Exception {
-        Uri backupFolderUri = Uri.parse(getBackupFolder(context));
+        Uri backupFolderUri = Uri.parse(getBackupFolder());
         String backupFolderId = DocumentsContract.getTreeDocumentId(backupFolderUri);
         Uri dirUri = DocumentsContract.buildDocumentUriUsingTree(backupFolderUri, backupFolderId);
         Uri backupFileUri = DocumentsContract.createDocument(context.getContentResolver(),
@@ -97,7 +97,7 @@ public abstract class Export {
 
     protected abstract String getExtension();
 
-    public static String getBackupFolder(Context context) {
+    public static String getBackupFolder() {
         String backupFolderUri = MyPreferences.getDatabaseBackupFolder();
         Log.i("Financisto", "getBackupFolder: " + backupFolderUri);
         return backupFolderUri;
@@ -108,13 +108,17 @@ public abstract class Export {
         dropbox.uploadBackupFile(backupFileUri);
     }
 
-    public static void uploadBackupFileToGoogleDrive(Context context, Uri backupFileUri) throws Exception {
+    public static void uploadBackupFileToGoogleDrive(Context context, Uri backupFileUri, String mimeType) throws Exception {
         try {
             GoogleDriveRESTClient googleDriveRESTClient = new GoogleDriveRESTClient(context);
-            googleDriveRESTClient.uploadBackup(backupFileUri);
+            googleDriveRESTClient.uploadBackup(backupFileUri, mimeType);
         } catch (Exception e) {
             throw new ImportExportException(R.string.google_drive_error);
         }
+    }
+
+    public static void uploadBackupFileToGoogleDrive(Context context, Uri backupFileUri) throws Exception {
+        uploadBackupFileToGoogleDrive(context, backupFileUri, Export.BACKUP_MIME_TYPE);
     }
 
 }

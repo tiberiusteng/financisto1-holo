@@ -197,4 +197,16 @@ public class Dropbox {
         }
         return null;
     }
+
+    public DbxDownloader<FileMetadata> getBackupFile(String fileName) {
+        if (authSession()) {
+            try {
+                return dropboxClient.files().downloadBuilder(fileName).start();
+            } catch (Exception e) {
+                Log.e(TAG, "get backup file error", e);
+                return null;
+            }
+        }
+        return null;
+    }
 }
