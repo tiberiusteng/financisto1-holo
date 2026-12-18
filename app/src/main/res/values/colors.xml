@@ -45,4 +45,12 @@
     <color name="draft_background">#40ffbb33</color>
 
     <color name="highlight_background">#ff052029</color>
+
+    <color name="selected_background">#ff303030</color>
+    <color name="subtotal_background">#ff052905</color>
+
+    <color name="background_holo_dark">#ff000000</color>
+    <color name="background_holo_light">#fff3f3f3</color>
+    <color name="bright_foreground_disabled_holo_dark">#ff4c4c4c</color>
+    <color name="bright_foreground_holo_dark">@color/background_holo_light</color>
 </resources>

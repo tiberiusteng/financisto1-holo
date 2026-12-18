@@ -408,8 +408,8 @@ public class AmountInput extends LinearLayout implements AmountListener {
         long amount = 0;
         try {
             amount = bd.longValueExact();
-            primary.setTextColor(getResources().getColorStateList(android.R.color.primary_text_dark));
-            secondary.setTextColor(getResources().getColorStateList(android.R.color.primary_text_dark));
+            primary.setTextColor(getResources().getColorStateList(R.color.primary_text_holo_dark));
+            secondary.setTextColor(getResources().getColorStateList(R.color.primary_text_holo_dark));
         } catch (ArithmeticException e) {
             primary.setTextColor(getResources().getColor(android.R.color.holo_red_light));
             secondary.setTextColor(getResources().getColor(android.R.color.holo_red_light));
