@@ -289,6 +289,7 @@ public class Report2DChartActivity extends Activity implements OnChartValueSelec
             filter.put(Criterion.eq(DatabaseHelper.ReportColumns.IS_TRANSFER, "0"));
             Intent intent = new Intent(this, BlotterActivity.class);
             filter.toIntent(intent);
+            intent.putExtra(BlotterFragment.EXTRA_QUERIED_RUNNING_BALANCE, true);
             startActivity(intent);
         });
 

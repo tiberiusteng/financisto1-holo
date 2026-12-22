@@ -23,6 +23,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import tw.tib.financisto.activity.BlotterActivity;
+import tw.tib.financisto.activity.BlotterFragment;
 import tw.tib.financisto.blotter.BlotterFilter;
 import tw.tib.financisto.db.DatabaseAdapter;
 import tw.tib.financisto.db.DatabaseHelper;
@@ -213,6 +214,7 @@ public abstract class Report {
         filter.eq("from_account_is_include_into_reports", "1");
         Intent intent = new Intent(context, getBlotterActivityClass());
         filter.toIntent(intent);
+        intent.putExtra(BlotterFragment.EXTRA_QUERIED_RUNNING_BALANCE, true);
         return intent;
     }
 

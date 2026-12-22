@@ -40,7 +40,7 @@ public class SplitsBlotterFragment extends BlotterFragment {
         new Handler(Looper.getMainLooper()).post(()-> {
             calculateTotals(blotterFilter);
         });
-        return db.getBlotterForAccountWithSplits(blotterFilter);
+        return withQueriedRunningBalance(db.getBlotterForAccountWithSplits(blotterFilter), blotterFilter, true);
     }
 
     @Override

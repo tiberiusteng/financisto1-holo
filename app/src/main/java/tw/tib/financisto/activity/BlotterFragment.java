@@ -66,6 +66,7 @@ import tw.tib.financisto.adapter.TransactionsListAdapter;
 import tw.tib.financisto.blotter.AccountTotalCalculationTask;
 import tw.tib.financisto.blotter.BlotterFilter;
 import tw.tib.financisto.blotter.BlotterTotalCalculationTask;
+import tw.tib.financisto.blotter.QueriedRunningBalanceCursor;
 import tw.tib.financisto.blotter.TotalCalculationTask;
 import tw.tib.financisto.db.DatabaseHelper;
 import tw.tib.financisto.dialog.TransactionInfoDialog;
@@ -96,6 +97,8 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
     public static final String MAIN_BLOTTER = "mainBlotter";
     public static final String EXTRA_FILTER_ACCOUNTS = "filterAccounts";
     public static final String GO_TO_TRANSACTION = "goToTransaction";
+    /** Set when opened from a report: running balance is calculated from the listed transactions only */
+    public static final String EXTRA_QUERIED_RUNNING_BALANCE = "queriedRunningBalance";
 
     private static final int NEW_TRANSACTION_REQUEST = 1;
     private static final int NEW_TRANSFER_REQUEST = 3;
@@ -1127,13 +1130,27 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
         Log.d(TAG, "getLastTransactionId() = " + lastTxId + ", " + format("%,d", (t2 - t1)) + " ns");
         long accountId = blotterFilterCopy.getAccountId();
         if (accountId != -1) {
-            c = db.getBlotterForAccount(blotterFilterCopy);
+            c = withQueriedRunningBalance(db.getBlotterForAccount(blotterFilterCopy), blotterFilterCopy, true);
         } else {
-            c = db.getBlotter(blotterFilterCopy);
+            c = withQueriedRunningBalance(db.getBlotter(blotterFilterCopy), blotterFilterCopy, false);
         }
 
         Log.d(TAG, "loadInBackground: " + format("%,d", (System.nanoTime() - t1)) + " ns");
         return c;
+    }
+
+    /**
+     * If this blotter is opened from a report, replaces account running balance with the one
+     * calculated from the queried transactions. Otherwise returns the cursor as is.
+     */
+    protected Cursor withQueriedRunningBalance(Cursor cursor, WhereFilter filter, boolean transfersMirrored) {
+        Bundle args = getArguments();
+        if (args == null || !args.getBoolean(EXTRA_QUERIED_RUNNING_BALANCE, false)
+                || !MyPreferences.isShowRunningBalance()) {
+            return cursor;
+        }
+        boolean oldestFirst = filter.getSortOrder().contains(BlotterFilter.SORT_OLDER_TO_NEWER);
+        return new QueriedRunningBalanceCursor(cursor, oldestFirst, transfersMirrored);
     }
 
     @Override
