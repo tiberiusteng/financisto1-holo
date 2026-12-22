@@ -48,9 +48,12 @@ import androidx.lifecycle.Lifecycle;
 import androidx.loader.content.Loader;
 
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -73,9 +76,12 @@ import tw.tib.financisto.db.DatabaseAdapter;
 import tw.tib.financisto.model.Account;
 import tw.tib.financisto.model.AccountType;
 import tw.tib.financisto.model.Budget;
+import tw.tib.financisto.model.Total;
 import tw.tib.financisto.model.Transaction;
 import tw.tib.financisto.model.TransactionAttribute;
 import tw.tib.financisto.rates.ExchangeRate;
+import tw.tib.financisto.rates.ExchangeRateProvider;
+import tw.tib.financisto.utils.CurrencyCache;
 import tw.tib.financisto.utils.IntegrityCheckRunningBalance;
 import tw.tib.financisto.utils.MenuItemInfo;
 import tw.tib.financisto.utils.MyPreferences;
@@ -104,6 +110,7 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
     private static final int MENU_SHOW_IN_ACCOUNT_BLOTTER = MENU_ADD + 3;
     private static final int MENU_CHANGE_TO_TRANSACTION = MENU_ADD + 4;
     private static final int MENU_CHANGE_TO_TRANSFER = MENU_ADD + 5;
+    private static final int MENU_SUBTOTAL = MENU_ADD + 6;
 
     protected TextView totalText;
     protected TextView emptyText;
@@ -144,6 +151,17 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
     private long selectedId = -1;
     private long duplicatedTransactionId = -1;
 
+    private record SubtotalItem(long currencyId, long amount) {}
+
+    // in subtotal mode, tapping list entries selects them, and the total shows
+    // the sum of from amount of selected entries
+    private boolean subtotalMode = false;
+    // selected entries, by BlotterListAdapter.getRowKey()
+    protected final Map<String, SubtotalItem> subtotalItems = new HashMap<>();
+    // currency of last tapped entry, used to display zero when nothing is selected
+    private long subtotalCurrencyId;
+    private ExchangeRateProvider subtotalRates;
+
     public BlotterFragment(int layoutId) {
         super(layoutId);
     }
@@ -158,13 +176,22 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
     }
 
     protected void calculateTotals(WhereFilter filter) {
-        if (calculationTask != null) {
-            calculationTask.stop();
-            calculationTask.cancel(true);
+        stopCalculatingTotals();
+        if (subtotalMode) {
+            // total is showing the subtotal of selected transactions
+            return;
         }
         calculationTask = createTotalCalculationTask(filter);
         if (calculationTask != null) {
             calculationTask.execute();
+        }
+    }
+
+    private void stopCalculatingTotals() {
+        if (calculationTask != null) {
+            calculationTask.stop();
+            calculationTask.cancel(true);
+            calculationTask = null;
         }
     }
 
@@ -270,7 +297,10 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
                 FrameLayout searchLayout = view.findViewById(R.id.search_text_frame);
                 if (searchLayout != null && searchLayout.getVisibility() == View.VISIBLE) {
                     searchLayout.setVisibility(View.GONE);
-                    this.setEnabled(false);
+                    updateBackCallback();
+                }
+                else if (subtotalMode) {
+                    exitSubtotalMode();
                 }
             }
         };
@@ -319,12 +349,14 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
                         Utils.applyBlur(getView().findViewById(R.id.total));
                     }
                 }
-                else {
+                else if (!subtotalMode) {
                     showTotals();
                 }
             });
             totalText.setOnLongClickListener((v) -> {
-                showTotals();
+                if (!subtotalMode) {
+                    showTotals();
+                }
                 return true;
             });
         }
@@ -354,14 +386,14 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
                 if (searchLayout.getVisibility() == View.VISIBLE) {
                     imm.hideSoftInputFromWindow(searchLayout.getWindowToken(), 0);
                     searchLayout.setVisibility(View.GONE);
-                    backCallback.setEnabled(false);
+                    updateBackCallback();
                     return;
                 }
 
                 searchLayout.setVisibility(View.VISIBLE);
                 searchText.requestFocusFromTouch();
                 imm.showSoftInput(searchText, InputMethodManager.SHOW_IMPLICIT);
-                backCallback.setEnabled(true);
+                updateBackCallback();
 
                 searchText.addTextChangedListener(new TextWatcher() {
                     @Override
@@ -714,6 +746,9 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
             return super.createContextMenus(id);
         } else {
             List<MenuItemInfo> menus = super.createContextMenus(id);
+            if (totalText != null) {
+                menus.add(0, new MenuItemInfo(MENU_SUBTOTAL, subtotalMode ? R.string.subtotal_exit : R.string.subtotal));
+            }
             menus.add(new MenuItemInfo(MENU_DUPLICATE, R.string.duplicate));
             menus.add(new MenuItemInfo(MENU_SAVE_AS_TEMPLATE, R.string.save_as_template));
             menus.add(new MenuItemInfo(MENU_SHOW_IN_ACCOUNT_BLOTTER, R.string.transaction_show_in_account_blotter));
@@ -751,6 +786,13 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
                     intent.putExtra(BlotterFilterActivity.IS_ACCOUNT_FILTER, true);
                     intent.putExtra(GO_TO_TRANSACTION, id);
                     startActivity(intent);
+                    return true;
+                case MENU_SUBTOTAL:
+                    if (subtotalMode) {
+                        exitSubtotalMode();
+                    } else {
+                        enterSubtotalMode(position, id);
+                    }
                     return true;
                 case MENU_CHANGE_TO_TRANSACTION:
                 case MENU_CHANGE_TO_TRANSFER:
@@ -888,6 +930,106 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
         return false;
     }
 
+    private void enterSubtotalMode(int position, long id) {
+        subtotalMode = true;
+        stopCalculatingTotals();
+        updateBackCallback();
+        toggleSubtotalItem(position, id);
+    }
+
+    private void exitSubtotalMode() {
+        clearSubtotal();
+        updateBackCallback();
+        notifySubtotalItemsChanged();
+        calculateTotals(WhereFilter.copyOf(blotterFilter));
+    }
+
+    private void clearSubtotal() {
+        subtotalMode = false;
+        subtotalItems.clear();
+        subtotalRates = null;
+    }
+
+    private void toggleSubtotalItem(int position, long id) {
+        // the list may have been reloaded while the popup menu was open
+        if (getListView().getItemAtPosition(position) instanceof Cursor c
+                && c.getLong(DatabaseHelper.BlotterColumns._id.ordinal()) == id) {
+            String key = BlotterListAdapter.getRowKey(c);
+            SubtotalItem item = readSubtotalItem(c);
+            subtotalCurrencyId = item.currencyId();
+            if (subtotalItems.remove(key) == null) {
+                subtotalItems.put(key, item);
+            }
+        }
+        notifySubtotalItemsChanged();
+        showSubtotal();
+    }
+
+    private static SubtotalItem readSubtotalItem(Cursor c) {
+        return new SubtotalItem(
+                c.getLong(DatabaseHelper.BlotterColumns.from_account_currency_id.ordinal()),
+                c.getLong(DatabaseHelper.BlotterColumns.from_amount.ordinal()));
+    }
+
+    private void notifySubtotalItemsChanged() {
+        if (getListAdapter() instanceof BlotterListAdapter a) {
+            a.notifyDataSetChanged();
+        }
+    }
+
+    /**
+     * Call after the list is reloaded: pick up edited amounts, and drop selected
+     * transactions which are deleted or no longer match the filter.
+     */
+    protected void refreshSubtotal(Cursor cursor) {
+        if (!subtotalMode) return;
+        Set<String> missing = new HashSet<>(subtotalItems.keySet());
+        cursor.moveToPosition(-1);
+        while (!missing.isEmpty() && cursor.moveToNext()) {
+            String key = BlotterListAdapter.getRowKey(cursor);
+            if (missing.remove(key)) {
+                subtotalItems.put(key, readSubtotalItem(cursor));
+            }
+        }
+        subtotalItems.keySet().removeAll(missing);
+        subtotalRates = null;
+        showSubtotal();
+    }
+
+    private void showSubtotal() {
+        Map<Long, Total> totals = new HashMap<>();
+        for (SubtotalItem item : subtotalItems.values()) {
+            totals.computeIfAbsent(item.currencyId(), currencyId -> new Total(CurrencyCache.getCurrency(currencyId)))
+                    .balance += item.amount();
+        }
+
+        Utils u = new Utils(getContext());
+        Total subtotal;
+        if (totals.isEmpty()) {
+            subtotal = new Total(CurrencyCache.getCurrency(subtotalCurrencyId));
+        }
+        else if (totals.size() == 1) {
+            subtotal = totals.values().iterator().next();
+        }
+        else {
+            // mixed currencies, convert to home currency like the blotter total does
+            if (subtotalRates == null) {
+                subtotalRates = db.getLatestRates();
+            }
+            subtotal = u.calculateTotalInCurrency(totals.values().toArray(new Total[0]),
+                    subtotalRates, CurrencyCache.getHomeCurrency());
+        }
+        u.setTotal(totalText, subtotal);
+    }
+
+    private void updateBackCallback() {
+        View view = getView();
+        if (backCallback == null || view == null) return;
+        View searchLayout = view.findViewById(R.id.search_text_frame);
+        backCallback.setEnabled(subtotalMode
+                || (searchLayout != null && searchLayout.getVisibility() == View.VISIBLE));
+    }
+
     protected long duplicateTransactionKeepTime(long id) {
         return duplicateTransaction(id, 1, KeepTime.KEEP_TIME);
     }
@@ -1007,6 +1149,7 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
             } else {
                 adapter = new BlotterListAdapter(context, db, cursor);
             }
+            ((BlotterListAdapter) adapter).setSubtotalRows(subtotalItems.keySet());
         }
         else {
             isNewAdapter = false;
@@ -1041,7 +1184,8 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
                         old.close();
                     }
                 }
-
+                refreshSubtotal(cursor);
+                notifySubtotalItemsChanged();
 
                 long txId = -1;
                 Bundle args = getArguments();
@@ -1199,7 +1343,9 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
 
     @Override
     protected void onItemClick(View v, int position, long id) {
-        if (isQuickMenuEnabledForTransaction) {
+        if (subtotalMode) {
+            toggleSubtotalItem(position, id);
+        } else if (isQuickMenuEnabledForTransaction) {
             selectedId = id;
             transactionActionGrid.show(v);
         } else {
@@ -1238,6 +1384,7 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
     public void onResume() {
         super.onResume();
         Log.d(TAG, "onResume");
+        updateBackCallback();
         if (lastTxId != BEFORE_INITIAL_LOAD) {
             Application.getExecutor().execute(() -> {
                 long t1 = System.nanoTime();
@@ -1264,11 +1411,23 @@ public class BlotterFragment extends AbstractListFragment<Cursor> implements Blo
     }
 
     @Override
-    public void onDestroy() {
-        if (calculationTask != null) {
-            calculationTask.stop();
-            calculationTask.cancel(true);
+    public void onPause() {
+        // don't intercept back button when another tab is showing
+        if (backCallback != null) {
+            backCallback.setEnabled(false);
         }
+        super.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        clearSubtotal();
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
+        stopCalculatingTotals();
         super.onDestroy();
     }
 }

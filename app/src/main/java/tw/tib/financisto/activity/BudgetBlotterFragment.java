@@ -64,7 +64,10 @@ public class BudgetBlotterFragment extends BlotterFragment {
 
     @Override
     protected ListAdapter createAdapter(Context context, Cursor cursor) {
-        return new TransactionsListAdapter(context, db, cursor);
+        var adapter = new TransactionsListAdapter(context, db, cursor);
+        adapter.setSubtotalRows(subtotalItems.keySet());
+        refreshSubtotal(cursor);
+        return adapter;
     }
 
     private Cursor getBlotterForBudget(long budgetId) {

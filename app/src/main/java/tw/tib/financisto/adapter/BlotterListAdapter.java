@@ -28,10 +28,12 @@ import android.widget.ResourceCursorAdapter;
 import android.widget.TextView;
 
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import tw.tib.financisto.Application;
@@ -74,6 +76,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
     private final int clearedBackgroundColor;
     private final int reconciledBackgroundColor;
     protected final int highlightBackgroundColor;
+    protected final int subtotalBackgroundColor;
     protected final int projectColor;
     protected final int noteColor;
     protected final int dateColor;
@@ -97,6 +100,8 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
 
     protected long highlightTransactionId = -1;
 
+    private Set<String> subtotalRows = Collections.emptySet();
+
     public BlotterListAdapter(Context context, DatabaseAdapter db, Cursor c) {
         this(context, db, R.layout.blotter_list_item, c, false);
     }
@@ -118,6 +123,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
         this.clearedBackgroundColor = context.getResources().getColor(R.color.cleared_transaction_background);
         this.reconciledBackgroundColor = context.getResources().getColor(R.color.reconciled_transaction_background);
         this.highlightBackgroundColor = context.getResources().getColor(R.color.highlight_background);
+        this.subtotalBackgroundColor = context.getResources().getColor(R.color.subtotal_background);
         this.noteColor = context.getResources().getColor(R.color.transaction_note);
         this.dateColor = context.getResources().getColor(R.color.transaction_date);
         this.dateWeekendColor = context.getResources().getColor(R.color.transaction_date_weekend);
@@ -181,7 +187,10 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
                 }
             }
         }
-        if (highlightUnedited || transactionId == highlightTransactionId) {
+        if (isSubtotalRow(cursor)) {
+            v.layout.setBackgroundColor(subtotalBackgroundColor);
+        }
+        else if (highlightUnedited || transactionId == highlightTransactionId) {
             v.layout.setBackgroundColor(highlightBackgroundColor);
         }
         else {
@@ -503,5 +512,26 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
 
     public void setHighlightTransactionId(long id) {
         highlightTransactionId = id;
+    }
+
+    /**
+     * Identifies a blotter row. Transaction id alone is not enough: views listing both
+     * sides of a transfer return two rows with the same id but different accounts.
+     */
+    public static String getRowKey(Cursor cursor) {
+        return cursor.getLong(BlotterColumns._id.ordinal())
+                + ":" + cursor.getLong(BlotterColumns.from_account_id.ordinal());
+    }
+
+    /**
+     * @param rowKeys keys (see {@link #getRowKey}) of rows selected for subtotal; the set is
+     *                not copied, call notifyDataSetChanged() after changing it
+     */
+    public void setSubtotalRows(Set<String> rowKeys) {
+        subtotalRows = rowKeys;
+    }
+
+    protected boolean isSubtotalRow(Cursor cursor) {
+        return !subtotalRows.isEmpty() && subtotalRows.contains(getRowKey(cursor));
     }
 }

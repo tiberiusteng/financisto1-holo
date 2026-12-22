@@ -68,7 +68,10 @@ public class TransactionsListAdapter extends BlotterListAdapter {
                 }
             }
         }
-        if (highlightUnedited || transactionId == highlightTransactionId) {
+        if (isSubtotalRow(cursor)) {
+            v.layout.setBackgroundColor(subtotalBackgroundColor);
+        }
+        else if (highlightUnedited || transactionId == highlightTransactionId) {
             v.layout.setBackgroundColor(highlightBackgroundColor);
         }
         else {
