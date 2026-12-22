@@ -176,7 +176,9 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
     }
 
     protected SimpleCursorAdapter createFilterAdapter() {
-        return new TransactionUtils.FilterSimpleCursorAdapter<>(activity, em, entityClass, includeEntityIds);
+        var adapter = new TransactionUtils.FilterSimpleCursorAdapter<>(activity, em, entityClass, includeEntityIds);
+        adapter.setIncludeAllRecords(fetchAllEntities);
+        return adapter;
     }
 
     public TextView createNode(LinearLayout layout) {
