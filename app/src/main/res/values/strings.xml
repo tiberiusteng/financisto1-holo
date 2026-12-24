@@ -1339,4 +1339,5 @@
     </string-array>
 
     <string name="whats_new_detail">Detail…</string>
+    <string name="widget_switch_account">Switch account</string>
 </resources>

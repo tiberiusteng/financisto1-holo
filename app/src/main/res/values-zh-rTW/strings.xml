@@ -1176,4 +1176,5 @@
   </string-array>
 
   <string name="whats_new_detail">詳細…</string>
+    <string name="widget_switch_account">切換帳戶</string>
 </resources>

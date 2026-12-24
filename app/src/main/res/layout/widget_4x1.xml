@@ -1,64 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ Copyright (c) 2012 Denis Solonenko.
-  ~ All rights reserved. This program and the accompanying materials
-  ~ are made available under the terms of the GNU Public License v2.0
-  ~ which accompanies this distribution, and is available at
-  ~ http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-  -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal">
+    android:id="@+id/layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_card_bg">
 
-    <RelativeLayout android:id="@+id/layout"
-        android:layout_width="0dp"
-        android:layout_height="fill_parent"
-        android:layout_weight="1"
+    <ImageView android:id="@+id/account_icon"
+        android:layout_width="44dp" android:layout_height="44dp"
+        android:background="@drawable/widget_icon_bg"
         android:padding="10dp"
-        android:background="@drawable/widget_background_gray">
+        android:src="@drawable/account_type_cash"
+        android:contentDescription="@string/widget_switch_account" />
 
-        <ImageView android:id="@+id/account_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="fill_parent"
-            android:src="@drawable/account_type_cash"
-            android:layout_marginRight="3dp" />
+    <LinearLayout
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:orientation="vertical">
 
         <TextView android:id="@+id/line1"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:singleLine="true"
-            android:ellipsize="end"
-            android:layout_alignParentRight="true"
-            android:layout_alignParentTop="true"
-            android:layout_toRightOf="@+id/account_icon"
-            style="@android:style/TextAppearance.Small.Inverse"
-            android:textColor="@android:color/white"
-            android:gravity="right" />
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="end"
+            android:textSize="13sp" android:textColor="#9AA0A6" />
 
         <TextView android:id="@+id/note"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
-            android:layout_alignParentRight="true"
-            android:layout_below="@id/line1"
-            android:layout_toRightOf="@+id/account_icon"
-            android:gravity="right"
-            style="@android:style/TextAppearance.Small.Inverse"
-            android:textColor="@color/holo_gray_bright" />
-
-    </RelativeLayout>
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="end"
+            android:textSize="20sp" android:textStyle="bold"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
     <ImageView android:id="@+id/add_transaction"
-        android:layout_width="wrap_content"
-        android:layout_height="fill_parent"
-        android:src="@drawable/icon_transaction"
-        android:layout_marginRight="3dp"
-        android:layout_toLeftOf="@+id/add_transfer"/>
-
+        android:layout_width="44dp" android:layout_height="44dp"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/widget_btn_add_bg"
+        android:padding="11dp"
+        android:src="@drawable/widget_ic_add"
+        android:contentDescription="@string/add_transaction" />
     <ImageView android:id="@+id/add_transfer"
-        android:layout_width="wrap_content"
-        android:layout_height="fill_parent"
-        android:src="@drawable/icon_transfer"
-        android:layout_marginRight="3dp"
-        android:layout_alignParentRight="true" />
+        android:layout_width="44dp" android:layout_height="44dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/widget_btn_bg"
+        android:padding="11dp"
+        android:src="@drawable/widget_ic_transfer"
+        android:contentDescription="@string/add_transfer" />
 </LinearLayout>
