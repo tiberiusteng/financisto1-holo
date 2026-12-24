@@ -12,7 +12,8 @@
         android:layout_width="44dp" android:layout_height="44dp"
         android:background="@drawable/widget_icon_bg"
         android:padding="10dp"
-        android:src="@drawable/account_type_cash" />
+        android:src="@drawable/account_type_cash"
+        android:contentDescription="@string/widget_switch_account" />
 
     <LinearLayout
         android:layout_width="0dp" android:layout_height="wrap_content"
@@ -36,5 +37,6 @@
         android:layout_marginStart="10dp"
         android:background="@drawable/widget_btn_add_bg"
         android:padding="11dp"
-        android:src="@drawable/widget_ic_add" />
+        android:src="@drawable/widget_ic_add"
+        android:contentDescription="@string/add_transaction" />
 </LinearLayout>
